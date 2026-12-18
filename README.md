@@ -1,5 +1,7 @@
 # Shelfie — Frontend Live-Coding Exercise
 
+> **You're on the `solutions` branch.** The answer key is in [SOLUTIONS.md](./SOLUTIONS.md). Practice on `main`.
+
 Thanks for taking the time to pair with us today.
 
 **Shelfie** is the internal app our team uses to manage the office library. People browse the catalog, keep a personal reading list and suggest books for us to buy. The app is half-built. Some parts work, some are stubs, and QA has filed a few bug reports.

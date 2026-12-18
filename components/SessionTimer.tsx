@@ -8,17 +8,25 @@ export function SessionTimer() {
   const [running, setRunning] = useState(true);
 
   useEffect(() => {
-    const id = window.setInterval(() => {
-      if (running) setSeconds((current) => current + 1);
-    }, 1000);
+    if (!running) return;
+    const id = window.setInterval(() => setSeconds((current) => current + 1), 1000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [running]);
 
   return (
     <div className="timer">
-      <span className="muted">Reading session</span>
-      <span className="timer-value">{formatDuration(seconds)}</span>
-      <button type="button" className="button button-small" onClick={() => setRunning((value) => !value)}>
+      <span className="muted" id="session-timer-label">
+        Reading session
+      </span>
+      <span className="timer-value" role="timer" aria-labelledby="session-timer-label">
+        {formatDuration(seconds)}
+      </span>
+      <button
+        type="button"
+        className="button button-small"
+        aria-pressed={!running}
+        onClick={() => setRunning((value) => !value)}
+      >
         {running ? 'Pause' : 'Resume'}
       </button>
     </div>

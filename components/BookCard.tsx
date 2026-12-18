@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { isStaffPick } from '@/lib/staff-picks';
 import type { Book } from '@/lib/types';
 import { AddToListButton } from './AddToListButton';
 import { Rating } from './Rating';
@@ -9,7 +10,7 @@ export function BookCard({ book }: { book: Book }) {
     <article className="card">
       <div className="card-top">
         <span className="genre">{book.genre}</span>
-        <StaffPickBadge bookId={book.id} />
+        {isStaffPick(book.id) && <StaffPickBadge />}
       </div>
       <h3 className="card-title">
         <Link href={`/books/${book.id}`}>{book.title}</Link>

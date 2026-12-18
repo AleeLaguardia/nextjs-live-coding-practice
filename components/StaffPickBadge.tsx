@@ -2,11 +2,9 @@
 
 import { useState } from 'react';
 
-export function StaffPickBadge({ bookId }: { bookId: string }) {
+/** Presentational only: the server decides whether a book is a staff pick. */
+export function StaffPickBadge() {
   const [open, setOpen] = useState(false);
-  const staffPicks = (process.env.STAFF_PICK_IDS ?? '').split(',').map((id) => id.trim());
-
-  if (!staffPicks.includes(bookId)) return null;
 
   return (
     <span className="staff-pick">

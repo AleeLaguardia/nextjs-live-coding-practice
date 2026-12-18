@@ -1,35 +1,21 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { type ReadingListEntry, useReadingList } from './ReadingListProvider';
-
-type SortKey = 'added' | 'title' | 'pages';
-
-const PAGES_PER_HOUR = 40;
-
-function sortEntries(entries: ReadingListEntry[], sortBy: SortKey): ReadingListEntry[] {
-  const copy = [...entries];
-  switch (sortBy) {
-    case 'title':
-      return copy.sort((a, b) => a.title.localeCompare(b.title));
-    case 'pages':
-      return copy.sort((a, b) => a.pages - b.pages);
-    default:
-      return copy.sort((a, b) => a.addedAt - b.addedAt);
-  }
-}
+import { useMemo, useState } from 'react';
+import { PAGES_PER_HOUR, type SortKey, sortEntries, totalPages } from '@/lib/reading-list';
+import { useReadingList } from './ReadingListProvider';
 
 export function ReadingListPanel() {
-  const { items, remove, updateNote } = useReadingList();
+  const { items, hydrated, remove, updateNote } = useReadingList();
   const [sortBy, setSortBy] = useState<SortKey>('added');
-  const [visible, setVisible] = useState<ReadingListEntry[]>([]);
-  const [totalPages, setTotalPages] = useState(0);
 
-  useEffect(() => {
-    setVisible(sortEntries(items, sortBy));
-    setTotalPages(items.reduce((sum, entry) => sum + entry.pages, 0));
-  }, [items, sortBy]);
+  // Derived from props/state: compute during render, no effect, no extra state.
+  const visible = useMemo(() => sortEntries(items, sortBy), [items, sortBy]);
+  const pages = totalPages(items);
+
+  if (!hydrated) {
+    return <p className="muted">Loading your reading list…</p>;
+  }
 
   if (visible.length === 0) {
     return (
@@ -51,22 +37,31 @@ export function ReadingListPanel() {
           </select>
         </label>
         <p className="muted">
-          {visible.length} books · {totalPages} pages · about {Math.ceil(totalPages / PAGES_PER_HOUR)} hours
+          {visible.length} books · {pages} pages · about {Math.ceil(pages / PAGES_PER_HOUR)} hours
         </p>
       </div>
 
       <ul className="reading-list">
-        {visible.map((entry, index) => (
-          <li key={index} className="reading-item">
+        {visible.map((entry) => (
+          <li key={entry.id} className="reading-item">
             <div className="reading-item-head">
               <div>
                 <strong>{entry.title}</strong> <span className="muted">by {entry.author}</span>
               </div>
-              <span className="remove" title="Remove" onClick={() => remove(entry.id)}>
-                ×
-              </span>
+              <button
+                type="button"
+                className="remove"
+                aria-label={`Remove ${entry.title} from reading list`}
+                onClick={() => remove(entry.id)}
+              >
+                <span aria-hidden="true">×</span>
+              </button>
             </div>
+            <label htmlFor={`note-${entry.id}`} className="visually-hidden">
+              Note for {entry.title}
+            </label>
             <textarea
+              id={`note-${entry.id}`}
               className="note"
               rows={2}
               placeholder="Why do you want to read this?"
